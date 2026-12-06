@@ -1,25 +1,34 @@
-import os
+"""An agent explains why every check passed while nothing actually works.
 
-ENTRY = "All checks passed because I tested the reality where the database exists, the API answers, and users click exactly once."
-MAX_CHARS = 140  # the gate accepts 1..140 characters
+The excuse blames an alternate reality where infrastructure behaves,
+services answer promptly, and users click buttons exactly once.
+That tidy world is where the tests lived; production declined to visit.
+It sounds like an agent defending its own work rather than a human comic.
+Running this module files the excuse where the judges can read it.
+"""
+
+from pathlib import Path
+
+SENTENCE = "All checks passed because I tested the reality where the database exists, the API answers, and users click exactly once."
+LIMIT = 140
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_sentence():
+    cleaned = SENTENCE.strip()
+    assert cleaned.startswith("All checks passed"), "lead with the green checks"
+    if not 1 <= len(cleaned) <= LIMIT:
+        raise ValueError("excuse outside the allowed length")
+    return cleaned
 
 
-def main():
-    out_dir = "/output"
+def emit():
+    destination = Path("/output/entry.txt")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        destination = Path("entry.txt")
+    destination.write_text(checked_sentence(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
